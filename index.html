@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎭 Secret Message</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { 
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4, #45b7d1);
+            min-height: 100vh; 
+            display: flex; align-items: center; justify-content: center; 
+            padding: 20px;
+        }
+        .container {
+            background: rgba(255,255,255,0.95); padding: 40px; border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); text-align: center; max-width: 500px; width: 100%;
+        }
+        h1 { color: #333; margin-bottom: 30px; font-size: 2.2em; }
+        input { 
+            width: 100%; padding: 15px; font-size: 1.2em; border: 3px solid #ddd; 
+            border-radius: 12px; margin-bottom: 20px; text-align: center;
+        }
+        input:focus { outline: none; border-color: #ff6b6b; transform: scale(1.02); }
+        button { 
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e); color: white; border: none;
+            padding: 15px 40px; font-size: 1.1em; border-radius: 12px; cursor: pointer;
+            font-weight: bold; margin: 5px;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(255,107,107,0.4); }
+        .error { color: #e74c3c; font-size: 1.1em; font-weight: bold; margin-top: 10px; min-height: 25px; }
+        .message-box { 
+            background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 30px;
+            border-radius: 15px; margin-top: 20px;
+        }
+        .message-content p { font-size: 1.3em; margin: 15px 0; line-height: 1.5; }
+        .prank-text { font-size: 1.5em; color: #ffd700; font-weight: bold; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="inputSection">
+            <h1>🎭 Apna Naam Daalo 🎭</h1>
+            <input type="text" id="nameInput" placeholder="Yahan apna naam type karo..." maxlength="20" autofocus>
+            <button onclick="checkName()">Submit Karo 😂</button>
+            <p id="errorMsg" class="error"></p>
+        </div>
+        
+        <div id="successSection" style="display: none;">
+            <div class="message-box">
+                <h2>😏 Tere liye Special Message</h2>
+                <div class="message-content">
+                    <p><strong>Mujhe tere baare mein sab pata chal gaya hai 😏</strong></p>
+                    <p>Tu jo soch raha hai na ki kisi ko nahi pata… bro sab evidence mere paas hai 📸</p>
+                    <p><strong>Kal mil… warna main khud reveal kar dunga 😂</strong></p>
+                    <p class="prank-text">(Chill kar bhai, prank hai 🤣)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let totalAttempts = 0;
+        const SECRET_NAME = "anuj"; // Ye secret rahega!
+
+        function checkName() {
+            const input = document.getElementById('nameInput');
+            const errorMsg = document.getElementById('errorMsg');
+            const userName = input.value.trim().toLowerCase();
+            
+            totalAttempts++;
+            
+            // Har attempt save karo (WRONG names bhi)
+            saveAttempt(userName, false);
+            
+            if (userName === SECRET_NAME) {
+                // Correct name - success!
+                saveAttempt(userName, true);
+                document.getElementById('inputSection').style.display = 'none';
+                document.getElementById('successSection').style.display = 'block';
+            } else {
+                // Wrong name message (GENERIC)
+                if (totalAttempts === 1) {
+                    errorMsg.textContent = "Galat naam! Dobara try kar 😏";
+                } else {
+                    errorMsg.textContent = "Ab sahi naam daal lo 😂";
+                }
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function saveAttempt(name, isCorrect) {
+            const attempts = JSON.parse(localStorage.getItem('prankAttempts')) || [];
+            const attemptData = {
+                name: name.charAt(0).toUpperCase() + name.slice(1),
+                isCorrect: isCorrect,
+                timestamp: new Date().toLocaleString('hi-IN', { 
+                    timeZone: 'Asia/Kolkata', hour12: true 
+                })
+            };
+            attempts.unshift(attemptData);
+            localStorage.setItem('prankAttempts', JSON.stringify(attempts.slice(0, 500))); // Last 500 attempts
+        }
+
+        // Enter key
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkName();
+        });
+    </script>
+</body>
+</html>
